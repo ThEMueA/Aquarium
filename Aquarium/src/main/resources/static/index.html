@@ -2,9 +2,37 @@
 <html>
 <body>
 
-<h1>My First Heading</h1>
-<p>My first paragraph.</p>
+<h1>Aquarium</h1>
 
+<div id="output"></div>
+
+<script>
+	const output = document.getElementById('output');
+function updateData(){
+	fetch('http://172.16.172.141:1111/update')
+	.then(res => {
+		return res.json();
+	})
+	.then(data => {
+		
+		const tempItem = `<p>Temperature: ${data.temp}</p>`;
+	    const statusItem = `<p>Heater: ${data.status}</p>`;
+		   
+		output.innerHTML = tempItem + statusItem;
+
+		
+		
+		console.log(data)
+
+		
+	})
+	.catch(error => console.log(error))
+	}
+	
+	updateData();
+	setInterval(updateData, 1000);
+	
+	</script>
 
 </body>
 </html>

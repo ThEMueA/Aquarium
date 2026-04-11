@@ -21,8 +21,9 @@ public class ShellyServiceImp {
 
 	 float temp;
 	 String status;
-	 private final String updateUri ="https://httpbin.org/get";
-	 private final String switchUri ="https://httpbin.org/get";
+	 private final String updateUri ="http://172.16.172.144/rpc/Shelly.GetStatus";
+	 private final String switchUri ="http://172.16.172.144/rpc/Switch.Toggle?id=0";
+	 //
 	 HttpClient client = HttpClient.newHttpClient();
 	 
 	 
@@ -68,8 +69,10 @@ public class ShellyServiceImp {
 
 
 
-	@Scheduled(fixedRate = 1900)
+	@Scheduled(fixedRate = 900)
 	public void Update() {
+		
+		
 			HttpRequest updateRequest = HttpRequest.newBuilder()
 						.GET()
 						.header("oke", updateUri)
@@ -88,14 +91,57 @@ public class ShellyServiceImp {
 		
 		try {
 		 HttpResponse<String> response = client.send(updateRequest, HttpResponse.BodyHandlers.ofString());
-		 logger.info(response.body());
+		 status = response.body();
+		 
+			
+			 int index = status.indexOf("temperature:100"); //index 1306 
+			 index+=33; 
+			 status = status.substring(index, index+ 4);
+			  
+			 
+			  temp = Float.parseFloat(status);
+			  
+			  status = response.body();
+			 		 
+		 
+		  index = status.indexOf("switch:0");
+		 status = status.substring(index, index+ 64);
+		 index = status.indexOf("output");
+		 status = status.substring(index+8, index+ 13);
+	     status = status.replace(",", "");
+
+		 
 		}
+		
+		
 		
 		
 		catch(Exception e) {  	logger.info(e.toString());}
 	
 		
-	
+		
+		 logger.info(temp+""); 
+		 logger.info(status); 
+		 
+		 if(temp>26&&Boolean.parseBoolean(status))
+		 {
+		  try { HttpResponse<String> response = client.send(switchRequest,
+		  HttpResponse.BodyHandlers.ofString());  }
+		  
+		  catch(Exception e) { logger.info(e.toString());}
+		 
+		 }
+		 
+		 
+		 
+		 if(temp<25&&!Boolean.parseBoolean(status)) {
+			 
+			 try { HttpResponse<String> response = client.send(switchRequest,
+					  HttpResponse.BodyHandlers.ofString()); }
+					  
+					  catch(Exception e) { logger.info(e.toString());}
+			 
+		 }
 		
 		
 		
